@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weatherly v4 — Forecast System</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span>🌤️</span>
+            <h2>Weatherly</h2>
+            <small>Forecast System</small>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+        <nav>
+            <button class="nav-btn active" onclick="showPage('home', this)">🏠 Home</button>
+            <button class="nav-btn" onclick="showPage('search', this)">🔍 Search</button>
+            <button class="nav-btn" onclick="showPage('forecast', this)">🌦️ Forecast</button>
+            <button class="nav-btn" onclick="showPage('alerts', this)">🔔 Weather Alerts</button>
+            <button class="nav-btn" onclick="showPage('recommendations', this)">✨ Recommendations</button>
+            <button class="nav-btn" onclick="showPage('settings', this)">⚙️ Settings</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Stay updated with</p>
+            <h3>Every Weather Change 🌈</h3>
+            <button class="logout-btn" onclick="logout()">↪ Logout</button>
+        </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1 id="pageHeading">Weather Dashboard</h1>
+                <p id="pageSubheading">Welcome! Check your weather updates.</p>
+            </div>
+
+            <div class="topbar-location-pill">
+                <span>📍 <strong id="topbarCityLabel">No city selected</strong></span>
+                <span id="topbarWeatherLabel">Enter a city to check weather</span>
+            </div>
+        </header>
+
+        <!-- HOME -->
+        <section id="home" class="page-section">
+            <div class="welcome-banner">
+                <div>
+                    <p>WEATHER OVERVIEW</p>
+                    <h2>Know Your Weather, Plan Your Day!</h2>
+                    <span>Stay prepared for every weather condition.</span>
+                </div>
+                <div class="banner-icon">⛅</div>
+            </div>
+
+            <div class="section-header-inline">
+                <h2 class="section-title" style="margin: 0;">Current Weather</h2>
+                <div class="inline-city-bar">
+                    <input type="text" id="homeCityInput" placeholder="Enter city name...">
+                    <button type="button" onclick="searchFromHome()">Check Weather</button>
+                </div>
+            </div>
+
+            <div class="current-weather">
+                <div>
+                    <p id="locationName">📍 No city selected</p>
+                    <h1 id="currentTemp">--°C</h1>
+                    <h3 id="currentCondition">Waiting for city input</h3>
+                    <p id="currentFeelsLike">Feels like --°C</p>
+                </div>
+                <div class="weather-icon" id="currentWeatherIcon">⛅</div>
+            </div>
+
+            <div class="weather-details">
+                <div class="detail-card">
+                    <span>💧</span>
+                    <p>Humidity</p>
+                    <h2 id="currentHumidity">--%</h2>
+                </div>
+                <div class="detail-card">
+                    <span>💨</span>
+                    <p>Wind Speed</p>
+                    <h2 id="currentWind">-- km/h</h2>
+                </div>
+                <div class="detail-card">
+                    <span>🌧️</span>
+                    <p>Rain Chance</p>
+                    <h2 id="currentRain">--%</h2>
+                </div>
+            </div>
+
+            <!-- ENHANCED CYCLONE & LIVE RADAR SECTION -->
+            <h2 class="section-title">Cyclone &amp; Live Storm Radar</h2>
+
+            <div class="cyclone-card">
+                <div class="cyclone-toolbar">
+                    <div class="cyclone-status">
+                        <span class="status-dot"></span>
+                        <p id="cycloneStatusText">Bay of Bengal Live Radar &amp; Simulated Cyclone Track</p>
+                    </div>
+                    <div class="cyclone-controls">
+                        <button type="button" class="map-btn" onclick="focusCycloneBasin()">🌀 Focus Cyclone</button>
+                        <button type="button" class="map-btn secondary" onclick="focusLocality()">📍 My Locality</button>
+                        <button type="button" class="map-btn toggle" id="toggleSimBtn" onclick="toggleCycloneSimulation()">Hide Storm Track</button>
+                        <button type="button" class="map-btn replay" id="replayBtn" onclick="animateStormPath()">▶ Track Path</button>
+                    </div>
+                </div>
+
+                <div id="cycloneMap"></div>
+
+                <div class="cyclone-metrics">
+                    <div class="mini-metric">
+                        <span>🌀 Storm System</span>
+                        <strong>Bay of Bengal Eye (13.2°N, 84.8°E)</strong>
+                    </div>
+                    <div class="mini-metric">
+                        <span>💨 Peak Gusts</span>
+                        <strong>115 km/h • NW 14 km/h</strong>
+                    </div>
+                    <div class="mini-metric">
+                        <span>📉 Core Pressure</span>
+                        <strong>982 hPa • Watch Active</strong>
+                    </div>
+                </div>
+
+                <div class="cyclone-legend">
+                    <span><strong>Radar Layer:</strong> RainViewer Global Precipitation</span>
+                    <span><strong>Map Layer:</strong> Esri World Street Map (with CARTO fallback)</span>
+                </div>
+            </div>
+
+            <h2 class="section-title">Quick Weather Updates</h2>
+
+            <div class="bottom-container">
+                <div class="info-card">
+                    <span>🔔</span>
+                    <h3>Weather Alerts</h3>
+                    <p id="homeQuickAlertText">View important weather notifications.</p>
+                    <button onclick="openPage('alerts')">View Alerts →</button>
+                </div>
+
+                <div class="info-card">
+                    <span>✨</span>
+                    <h3>Smart Recommendations</h3>
+                    <p>Find suggestions based on weather conditions.</p>
+                    <button onclick="openPage('recommendations')">Explore →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEARCH -->
+        <section id="search" class="page-section hidden">
+            <h2 class="section-title">Find Weather by Location</h2>
+            <p>Enter the city name to check its weather.</p>
+
+            <div class="large-search">
+                <input type="text" id="searchCity" placeholder="Enter city name...">
+                <button onclick="searchFromPage()">Search Weather</button>
+            </div>
+
+            <p id="searchMessage" class="search-status-msg"></p>
+        </section>
+
+        <!-- WEATHER FORECAST -->
+        <section id="forecast" class="page-section hidden">
+            <div class="forecast-top-bar">
+                <div>
+                    <h2 class="section-title" style="margin: 0;">Weather Forecast — <span id="forecastCityBadge">No city selected</span></h2>
+                    <p class="forecast-sub">Weekly weather outlook across upcoming days.</p>
+                </div>
+                <button type="button" class="anim-replay-btn" onclick="replayForecastAnimations()">Refresh Forecast</button>
+            </div>
+
+            <div class="weekly-summary-banner" id="weeklySummaryBanner">
+                <strong>Weekly Weather Overview:</strong>
+                <span id="weeklySummaryText">Checking weekly temperature and rain trends...</span>
+            </div>
+
+            <div class="forecast-container" id="forecastContainer"></div>
+
+            <div class="forecast-spotlight" id="forecastSpotlight">
+                <span class="spotlight-emoji" id="spotlightEmoji">⛅</span>
+                <div>
+                    <strong id="spotlightTitle">Weekly Sky Pulse</strong>
+                    <p id="spotlightDesc">Select any day card above to see its forecast highlight.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- WEATHER ALERTS (CITY-INPUT DRIVEN) -->
+        <section id="alerts" class="page-section hidden">
+            <div class="alerts-header-row">
+                <div>
+                    <h2 class="section-title" style="margin: 0;">Weather Alerts</h2>
+                    <p class="alerts-sub">Enter a city name to check the weather alert based on that city's weather.</p>
+                </div>
+                <div class="alert-controls">
+                    <input type="text" id="alertCityInput" class="alert-city-input" placeholder="Enter city name...">
+                    <button type="button" class="sweet-shuffle-btn" onclick="triggerAlertForCity()">Check Weather Alert</button>
+                </div>
+            </div>
+
+            <div id="alertsContainer"></div>
+        </section>
+
+        <!-- USER PREFERENCE -->
+        <section id="recommendations" class="page-section hidden">
+            <div class="pref-card">
+                <h2>User Preference</h2>
+                <p class="pref-subtitle">Choose your mood, activity type, companion, place category, and budget, then click <strong>Get Suggestion</strong> for a random place match.</p>
+
+                <div class="pref-grid">
+                    <div class="field-group">
+                        <label for="moodInput">Mood</label>
+                        <select id="moodInput">
+                            <option value="Relax">Relax</option>
+                            <option value="Adventure">Adventure</option>
+                            <option value="Depressed">Depressed</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="activityInput">Activity Type</label>
+                        <select id="activityInput">
+                            <option value="Indoor">Indoor</option>
+                            <option value="Outdoor">Outdoor</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="withInput">With</label>
+                        <select id="withInput">
+                            <option value="Family">Family</option>
+                            <option value="Friends">Friends</option>
+                            <option value="Solo">Solo</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="placeCategoryInput">Place Category</label>
+                        <select id="placeCategoryInput">
+                            <option value="All Categories">All Categories</option>
+                            <option value="Parks & Gardens">Parks &amp; Gardens</option>
+                            <option value="Coastal & Waterfront">Coastal &amp; Waterfront</option>
+                            <option value="Cafes & Lounges">Cafes &amp; Lounges</option>
+                            <option value="Libraries & Reading Lounges">Libraries &amp; Reading Lounges</option>
+                            <option value="Museums & Galleries">Museums &amp; Galleries</option>
+                            <option value="Nature Trails & Lakes">Nature Trails &amp; Lakes</option>
+                            <option value="Viewpoints & Heritage">Viewpoints &amp; Heritage</option>
+                            <option value="Indoor Activity & Malls">Indoor Activity &amp; Malls</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="budgetInput">Budget</label>
+                        <select id="budgetInput">
+                            <option value="Budget-Friendly">Budget-Friendly (Low / Free)</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="Premium">Premium</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pref-weather-check-row">
+                    <div class="field-group pref-city-field">
+                        <label for="prefCityInput">Weather Check City</label>
+                        <input type="text" id="prefCityInput" placeholder="Enter city to check weather...">
+                    </div>
+                    <button type="button" class="check-weather-btn" onclick="checkWeatherInPreference()">Check Weather</button>
+                    <span class="pref-weather-pill" id="prefWeatherPill">Weather: <span id="prefWeatherText">--</span> in <span id="prefCityName">No city selected</span></span>
+                </div>
+
+                <div class="action-row pref-action-bar">
+                    <button type="button" class="suggest-btn" onclick="getSuggestion()">Get Suggestion</button>
+                </div>
+            </div>
+
+            <div id="suggestionResult" class="result-card hidden"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="settings" class="page-section hidden">
+            <h2 class="section-title">Settings</h2>
+            <p class="settings-subtitle">Customize appearance, temperature units, default city, and weather preferences.</p>
+
+            <div class="settings-grid">
+                <div class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-icon">🎨</span>
+                        <div>
+                            <h3>Appearance Mode</h3>
+                            <p>Switch between Light and Dark theme across the dashboard.</p>
+                        </div>
+                    </div>
+                    <div class="settings-control-row">
+                        <button type="button" id="themeLightBtn" class="seg-btn active" onclick="setThemeMode('light')">☀️ Light</button>
+                        <button type="button" id="themeDarkBtn" class="seg-btn" onclick="setThemeMode('dark')">🌙 Dark</button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-icon">🌡️</span>
+                        <div>
+                            <h3>Temperature Scale</h3>
+                            <p>Convert current temperatures and weekly forecasts immediately.</p>
+                        </div>
+                    </div>
+                    <div class="settings-control-row">
+                        <button type="button" id="unitCBtn" class="seg-btn active" onclick="setTempUnit('C')">°C Celsius</button>
+                        <button type="button" id="unitFBtn" class="seg-btn" onclick="setTempUnit('F')">°F Fahrenheit</button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-icon">📍</span>
+                        <div>
+                            <h3>Default City</h3>
+                            <p>Set a home or preferred city for quick weather checks.</p>
+                        </div>
+                    </div>
+                    <div class="settings-input-row">
+                        <input type="text" id="defaultCitySettingInput" placeholder="e.g., Chennai, Trichy, Bengaluru...">
+                        <button type="button" class="settings-save-btn" onclick="saveDefaultCitySetting()">Save & Load</button>
+                    </div>
+                    <small id="defaultCityStatus" class="settings-hint">No default city saved yet.</small>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-icon">💨</span>
+                        <div>
+                            <h3>Wind Speed Unit</h3>
+                            <p>Choose how wind speeds are displayed on weather cards.</p>
+                        </div>
+                    </div>
+                    <div class="settings-control-row">
+                        <button type="button" id="windKmhBtn" class="seg-btn active" onclick="setWindUnit('kmh')">km/h</button>
+                        <button type="button" id="windMphBtn" class="seg-btn" onclick="setWindUnit('mph')">mph</button>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-icon">🔔</span>
+                        <div>
+                            <h3>Weather & Storm Alerts</h3>
+                            <p>Toggle severe weather, rain, and storm track notifications.</p>
+                        </div>
+                    </div>
+                    <label class="toggle-row">
+                        <span>Severe & Rain Alert Highlights</span>
+                        <input type="checkbox" id="severeAlertsToggle" checked onchange="toggleAlertsSetting(this.checked)">
+                    </label>
+                    <label class="toggle-row">
+                        <span>Show Cyclone Radar Overlay on Map</span>
+                        <input type="checkbox" id="radarOverlayToggle" checked onchange="toggleRadarOverlaySetting(this.checked)">
+                    </label>
+                </div>
+
+                <div class="settings-card">
+                    <div class="settings-card-head">
+                        <span class="settings-icon">🔄</span>
+                        <div>
+                            <h3>Reset Preferences</h3>
+                            <p>Restore default Light mode, °C, km/h, and clear saved city.</p>
+                        </div>
+                    </div>
+                    <div class="settings-control-row">
+                        <button type="button" class="settings-reset-btn" onclick="resetAllSettings()">Reset to Defaults</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
